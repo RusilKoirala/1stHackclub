@@ -63,6 +63,7 @@ let planes = [];
 
 const PLANE_SPEED = 40;
 const PLANE_SIZE = 14;
+const TURN_SPEED = 3;
 
 function spawnPlane() {
   const side = Math.floor(Math.random() * 4);
@@ -88,12 +89,35 @@ function spawnPlane() {
     x,
     y,
     angle,
+    path: [],
   });
+}
+
+function wrapAngle(a) {
+  while (a > Math.PI) a -= Math.PI * 2;
+  while (a < -Math.PI) a += Math.PI * 2;
+  return a;
 }
 
 function updatePlanes(dt) {
   // aw yes some math and yes i know what dt is i have made games in unity and godot
   for (const p of planes) {
+    if (p.path.length > 0) {
+      const target = p.path[0];
+      const dx = target.x - p.x;
+      const dy = target.y - p.y;
+
+      if (Math.hypot(dx, dy) < 0) {
+        p.path.shift();
+      } else {
+        const wanted = Math.atan2(dy, dx);
+        const diff = wrapAngle(wanted - p.angle);
+        const maxTurn = TURN_SPEED * dt;
+
+        if (Math.abs(diff) < maxTurn) p.angle = wanted;
+        else p.angle += Math.sign(diff) * maxTurn;
+      }
+    }
     p.x += Math.cos(p.angle) * PLANE_SPEED * dt;
     p.y += Math.sin(p.angle) * PLANE_SPEED * dt;
   }
