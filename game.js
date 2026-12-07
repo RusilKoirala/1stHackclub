@@ -34,3 +34,23 @@ function drawRunway() {
   ctx.fillRect(-runway.length / 2, -runway.w / 2, 6, runway.w);
   ctx.restore();
 }
+
+// backgroundd time babyyy
+
+function drawBackground() {
+  ctx.fillStyle = "#040806";
+
+  ctx.fillRect(0, 0, width, height);
+
+  ctx.strokeStyle = "rgba(74,222,128,0.08)";
+
+  ctx.lineWidth = 1;
+
+  for (let r = 100; r < Math.max(width, height); r += 100) {
+    ctx.beginPath();
+
+    ctx.arc(width / 2, height / 2, r, 0, Math.PI * 2);
+
+    ctx.stroke();
+  }
+}
