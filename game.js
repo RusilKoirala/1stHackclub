@@ -1,3 +1,5 @@
+// btw i use prettier it does my formatting so it looks cleannn :)
+
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
 
@@ -53,4 +55,67 @@ function drawBackground() {
 
     ctx.stroke();
   }
+}
+
+// adding planee
+
+let planes = [];
+
+const PLANE_SPEED = 40;
+const PLANE_SIZE = 14;
+
+function spawnPlane() {
+  const side = Math.floor(Math.random() * 4);
+  let x, y;
+  const margin = 30;
+
+  if (side === 0) {
+    x = Math.random() * width;
+    y = -margin;
+  } else if (side === 1) {
+    x = width + margin;
+    y = Math.random() * height;
+  } else {
+    x = -margin;
+  }
+
+  const targetX = width / 2 + (Math.random() - 0.5) * width * 0.5;
+  const targetY = height / 2 + (Math.random() - 0.5) * height * 0.5;
+
+  const angle = Math.atan2(targetY - y, targetX - x);
+
+  planes.push({
+    x,
+    y,
+    angle,
+  });
+}
+
+function updatePlanes(dt) {
+  // aw yes some math and yes i know what dt is i have made games in unity and godot
+  for (const p of planes) {
+    p.x += Math.cos(p.angle) * PLANE_SPEED * dt;
+    p.y += Math.sin(p.angle) * PLANE_SPEED * dt;
+  }
+
+  // looks complex YESS but its soo simpllee just checking iff height, height not beyond 100 omgg
+  planes = planes.filter(
+    (p) => p.x > -100 && p.x < width + 100 && p.y > -100 && p.y < height + 100,
+  );
+}
+
+function drawPlane(p) {
+  ctx.save();
+  ctx.translate(p.x, p.y);
+  ctx.rotate(p.angle);
+
+  ctx.fillStyle = "#facc15";
+  ctx.beginPath();
+  ctx.moveTo(PLANE_SIZE, 0);
+  ctx.lineTo(-PLANE_SIZE * 0.7, -PLANE_SIZE * 0.6);
+  ctx.lineTo(-PLANE_SIZE * 0.4, 0);
+  ctx.lineTo(-PLANE_SIZE * 0.7, PLANE_SIZE * 0.6);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
 }
