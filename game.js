@@ -119,3 +119,31 @@ function drawPlane(p) {
   ctx.fill();
   ctx.restore();
 }
+
+let lastTime = performance.now();
+let spawnTimer = 0;
+const SPAWN_EVEERYY = 4;
+
+function loop(now) {
+  const dt = Math.min((now - lastTime) / 1000, 0.1);
+  lastTime = now;
+
+  spawnTimer += dt;
+
+  if (spawnTimer >= SPAWN_EVEERYY) {
+    spawnTimer = 0;
+    spawnPlane();
+  }
+
+  updatePlanes(dt);
+
+  drawBackground();
+  drawRunway();
+
+  for (const p of planes) drawPlane(p);
+
+  requestAnimationFrame(loop);
+}
+
+spawnPlane();
+requestAnimationFrame(loop);
