@@ -1,8 +1,12 @@
-* {
-  color: #19d986;
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: #0b1410;
+  overflow: hidden;
+  touch-action: none;
 }
 
-img {
-  width: 150px;
-  height: 150px;
+canvas {
+  display: block;
 }
