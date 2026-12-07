@@ -9,6 +9,8 @@ function resize() {
   width = canvas.width = window.innerWidth;
   height = canvas.height = window.innerHeight;
 }
+window.addEventListener("resize", resize);
+resize();
 
 // just making a runway in middle for funnn yayyyy
 const runway = {
@@ -76,8 +78,12 @@ function spawnPlane() {
   } else if (side === 1) {
     x = width + margin;
     y = Math.random() * height;
+  } else if (side === 2) {
+    x = Math.random() * width;
+    y = height + margin;
   } else {
     x = -margin;
+    y = Math.random() * height;
   }
 
   const targetX = width / 2 + (Math.random() - 0.5) * width * 0.5;
@@ -107,7 +113,7 @@ function updatePlanes(dt) {
       const dx = target.x - p.x;
       const dy = target.y - p.y;
 
-      if (Math.hypot(dx, dy) < 0) {
+      if (Math.hypot(dx, dy) < 8) {
         p.path.shift();
       } else {
         const wanted = Math.atan2(dy, dx);
@@ -180,34 +186,69 @@ canvas.addEventListener("pointerdown", (e) => {
   const p = findPlaneAt(e.clientX, e.clientY);
   if (p) {
     drawingPlane = p;
-    p.path;
+    p.path = [];
   }
 });
 
 canvas.addEventListener("pointermove", (e) => {
   if (!drawingPlane) return;
 
-  const path = drawPlane.path;
+  const path = drawingPlane.path;
   const last = path.length > 0 ? path[path.length - 1] : drawingPlane;
   if (Math.hypot(e.clientX - last.x, e.clientY - last.y) > MIN_POINT_GAP) {
-    Math.push({
+    path.push({
       x: e.clientX,
       y: e.clientY,
     });
   }
 });
 
-function stoppDWARINGG() {
+function stopDrawing() {
   drawingPlane = null;
 }
 
-canvas.addEventListener("pointerup", stoppDWARINGG);
+canvas.addEventListener("pointerup", stopDrawing);
 canvas.addEventListener("pointercancel", stopDrawing);
 canvas.addEventListener("pointerleave", stopDrawing);
 
 let lastTime = performance.now();
 let spawnTimer = 0;
 const SPAWN_EVEERYY = 4;
+
+let score = 0;
+let gameOver = false;
+let popups = [];
+
+const DANGEr_DIST = 60;
+const CRASH_DIST = 20;
+const LAND_DiST = 20;
+
+function getLandingPoint() {
+  return {
+    x: width / 2 + Math.cos(runway.angle) * (-runway.length / 2),
+    y: height / 2 + Math.sin(runway.angle) * (-runway.length / 2),
+  };
+}
+
+function checkLandings() {
+  const land = getLandingPoint();
+  planes = planes.filter((p) => {
+    const d = Math.hypot(p.x - land.x, p.y - land.y);
+
+    const facing = Math.abs(wrapAngle(p.angle - runway.angle));
+
+    if (d < LAND_DiST && facing < 0.7) {
+      score++;
+      popups.push({
+        x: p.x,
+        y: p.y,
+        life: 1,
+      });
+    }
+
+    return true;
+  });
+}
 
 function loop(now) {
   const dt = Math.min((now - lastTime) / 1000, 0.1);
@@ -225,6 +266,7 @@ function loop(now) {
   drawBackground();
   drawRunway();
 
+  for (const p of planes) drawPath(p);
   for (const p of planes) drawPlane(p);
 
   requestAnimationFrame(loop);
