@@ -144,6 +144,67 @@ function drawPlane(p) {
   ctx.restore();
 }
 
+function drawPath(p) {
+  if (p.path.length === 0) return;
+
+  ctx.strokeStyle = "rgba(250,204,21,0.5)";
+  ctx.lineWidth = 2;
+  ctx.setLineDash([6, 6]);
+  ctx.beginPath();
+  ctx.moveTo(p.x, p.y);
+  for (const pt of p.path) ctx.lineTo(pt.x, pt.y);
+  ctx.stroke();
+  ctx.setLineDash([]);
+}
+
+// taking inputtt
+let drawingPlane = null;
+const GRAB_RADIUS = 30;
+const MIN_POINT_GAP = 10;
+
+function findPlaneAt(x, y) {
+  let closest = null;
+  let closestDist = GRAB_RADIUS;
+
+  for (const p of planes) {
+    const d = Math.hypot(p.x - x, p.y - y);
+    if (d < closestDist) {
+      closest = p;
+      closestDist = d;
+    }
+  }
+  return closest;
+}
+
+canvas.addEventListener("pointerdown", (e) => {
+  const p = findPlaneAt(e.clientX, e.clientY);
+  if (p) {
+    drawingPlane = p;
+    p.path;
+  }
+});
+
+canvas.addEventListener("pointermove", (e) => {
+  if (!drawingPlane) return;
+
+  const path = drawPlane.path;
+  const last = path.length > 0 ? path[path.length - 1] : drawingPlane;
+  if (Math.hypot(e.clientX - last.x, e.clientY - last.y) > MIN_POINT_GAP) {
+    Math.push({
+      x: e.clientX,
+      y: e.clientY,
+    });
+  }
+});
+
+function stoppDWARINGG() {
+  drawingPlane = null;
+}
+
+canvas.addEventListener("pointerup", stoppDWARINGG);
+canvas.addEventListener("pointercancel", stopDrawing);
+canvas.addEventListener("pointerleave", stopDrawing);
+
 let lastTime = performance.now();
 let spawnTimer = 0;
 const SPAWN_EVEERYY = 4;
